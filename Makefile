@@ -71,6 +71,7 @@ cst-test: tools
 .PHONY: test
 test: build cst-test verify
 	@echo "=== All tests passed ==="
+	@echo "=== All tests passed ==="
 
 APKO_URL = https://github.com/chainguard-dev/apko/releases/download/v$(APKO_VERSION)/apko_$(APKO_VERSION)_linux_amd64.tar.gz
 CST_URL = https://github.com/GoogleContainerTools/container-structure-test/releases/download/v$(CST_VERSION)/container-structure-test-linux-amd64
