@@ -34,9 +34,7 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.repository_owner }} --password-stdin
-          # Tags: java-jre-N:N
-          # Build makes: java-jre-N:N-dev
           for version in 17 21 25; do
-            docker tag java-jre-$version:$version-dev ghcr.io/ezzops/java-jre-$version:$version
-            docker push ghcr.io/ezzops/java-jre-$version:$version
+            docker tag java-jre-headless:$$version-dev ghcr.io/ezzops/java-jre-headless:$$version
+            docker push ghcr.io/ezzops/java-jre-headless:$$version
           done

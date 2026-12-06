@@ -13,14 +13,15 @@ APKO ?= $(TOOLS_DIR)/apko
 CST ?= $(TOOLS_DIR)/cst
 
 VERSIONS := 17 21 25
+IMAGE_NAME := java-jre-headless
 
 .PHONY: build
 build: tools
 	for v in $(VERSIONS); do \
-		$(APKO) build --arch amd64 --sbom-path out/ images/java-jre-$$v.yaml java-jre-$$v:$$v-dev out/java-jre-$$v.tar; \
-		docker load -q < out/java-jre-$$v.tar; \
-		docker tag java-jre-$$v:$$v-dev-amd64 java-jre-$$v:$$v-dev; \
-		docker rmi java-jre-$$v:$$v-dev-amd64; \
+		$(APKO) build --arch amd64 --sbom-path out/ images/java-jre-$$v.yaml $(IMAGE_NAME):$$v-dev out/$(IMAGE_NAME)-$$v.tar; \
+		docker load -q < out/$(IMAGE_NAME)-$$v.tar; \
+		docker tag $(IMAGE_NAME):$$v-dev-amd64 $(IMAGE_NAME):$$v-dev; \
+		docker rmi $(IMAGE_NAME):$$v-dev-amd64; \
 	done
 
 # verify: docker inspect entrypoint + user, embedded SBOM check
@@ -28,26 +29,26 @@ build: tools
 verify:
 	@echo "=== Verifying entrypoint, user, and embedded SBOM for all images ==="
 	@for v in $(VERSIONS); do \
-		echo "--- java-jre-$$v:$$v-dev ---"; \
+		echo "--- $(IMAGE_NAME):$$v-dev ---"; \
 		if [ "$$v" = "17" ]; then \
 			expected_entrypoint='["/usr/lib/jvm/java-17-openjdk/bin/java"]'; \
 		else \
 			expected_entrypoint='["/usr/bin/java"]'; \
 		fi; \
-		actual_entrypoint=$$(docker inspect java-jre-$$v:$$v-dev --format '{{json .Config.Entrypoint}}'); \
+		actual_entrypoint=$$(docker inspect $(IMAGE_NAME):$$v-dev --format '{{json .Config.Entrypoint}}'); \
 		if [ "$$actual_entrypoint" != "$$expected_entrypoint" ]; then \
 			echo "FAIL: entrypoint mismatch: expected $$expected_entrypoint, got $$actual_entrypoint"; \
 			exit 1; \
 		fi; \
 		echo "  Entrypoint OK: $$actual_entrypoint"; \
-		actual_user=$$(docker inspect java-jre-$$v:$$v-dev --format '{{.Config.User}}'); \
+		actual_user=$$(docker inspect $(IMAGE_NAME):$$v-dev --format '{{.Config.User}}'); \
 		if [ "$$actual_user" != "65532" ] && [ "$$actual_user" != "nonroot" ]; then \
 			echo "FAIL: user mismatch: expected 65532/nonroot, got $$actual_user"; \
 			exit 1; \
 		fi; \
 		echo "  User OK: $$actual_user"; \
 		echo "  Checking embedded SBOM..."; \
-		sbom_count=$$(docker export $$(docker create java-jre-$$v:$$v-dev) 2>/dev/null | tar tf - | grep -c '^var/lib/db/sbom/.*\.spdx\.json$$' || true); \
+		sbom_count=$$(docker export $$(docker create $(IMAGE_NAME):$$v-dev) 2>/dev/null | tar tf - | grep -c '^var/lib/db/sbom/.*\.spdx\.json$$' || true); \
 		if [ "$$sbom_count" -eq 0 ]; then \
 			echo "FAIL: no embedded SBOM files found at var/lib/db/sbom/"; \
 			exit 1; \
@@ -61,7 +62,7 @@ verify:
 cst-test: tools
 	@echo "=== Running CST tests for all images ==="
 	@for v in $(VERSIONS); do \
-		$(CST) test --image java-jre-$$v:$$v-dev \
+		$(CST) test --image $(IMAGE_NAME):$$v-dev \
 			--config cst/common.yaml \
 			--config cst/java-jre-$$v.yaml; \
 	done
@@ -70,7 +71,6 @@ cst-test: tools
 # test = build + cst-test + verify
 .PHONY: test
 test: build cst-test verify
-	@echo "=== All tests passed ==="
 	@echo "=== All tests passed ==="
 
 APKO_URL = https://github.com/chainguard-dev/apko/releases/download/v$(APKO_VERSION)/apko_$(APKO_VERSION)_linux_amd64.tar.gz

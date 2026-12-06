@@ -16,12 +16,12 @@ All images: **no `/bin/sh`, no `/bin/busybox`**, org.opencontainers.image.* labe
 
 ```bash
 # Pull (major tag only — NO latest)
-docker pull ghcr.io/ezzops/java-jre-17:17
-docker pull ghcr.io/ezzops/java-jre-21:21
-docker pull ghcr.io/ezzops/java-jre-25:25
+docker pull ghcr.io/ezzops/java-jre-headless:17
+docker pull ghcr.io/ezzops/java-jre-headless:21
+docker pull ghcr.io/ezzops/java-jre-headless:25
 
 # Run
-docker run --rm ghcr.io/EzzOps/java-jre-21:21 -version
+docker run --rm ghcr.io/ezzops/java-jre-headless:21 -version
 ```
 
 ## Build Locally
