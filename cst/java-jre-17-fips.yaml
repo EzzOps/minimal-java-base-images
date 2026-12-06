@@ -1,0 +1,75 @@
+schemaVersion: 2.0.0
+
+# ===== Image 17 FIPS specific tests =====
+
+commandTests:
+  # java -version → prints to stderr with "version "17."
+  - name: java version 17
+    command: /usr/lib/jvm/java-17-openjdk/bin/java
+    args: ["-version"]
+    exitCode: 0
+    expectedError:
+      - 'version "17\.'
+
+  # java -XshowSettings:properties -version → prints runtime version to stderr
+  - name: java runtime version 17
+    command: /usr/lib/jvm/java-17-openjdk/bin/java
+    args: ["-XshowSettings:properties", "-version"]
+    exitCode: 0
+    expectedError:
+      - 'java.runtime.version = 17\.'
+
+  # java -XshowSettings:properties -version → timezone property check
+  - name: java timezone property (default TZ env)
+    command: /usr/lib/jvm/java-17-openjdk/bin/java
+    args: ["-XshowSettings:properties", "-version"]
+    exitCode: 0
+    expectedError:
+      - 'user.timezone = Africa/Cairo'
+
+  # java -XshowSettings:properties -version → locale property check
+  - name: java locale properties (UTF-8)
+    command: /usr/lib/jvm/java-17-openjdk/bin/java
+    args: ["-XshowSettings:properties", "-version"]
+    exitCode: 0
+    expectedError:
+      - 'user.language = en'
+      - 'user.country ='
+      - 'file.encoding = UTF-8'
+
+  # java -XshowSettings:properties -version → java.home check
+  - name: java.home property
+    command: /usr/lib/jvm/java-17-openjdk/bin/java
+    args: ["-XshowSettings:properties", "-version"]
+    exitCode: 0
+    expectedError:
+      - 'java.home = /usr/lib/jvm/java-17-openjdk'
+
+  # Quick smoke test: -version exits 0 (JVM boots)
+  - name: java boots
+    command: /usr/lib/jvm/java-17-openjdk/bin/java
+    args: ["-version"]
+    exitCode: 0
+
+fileExistenceTests:
+  # 17 uses openjdk-17-jre-base (no default-jvm-headless)
+  - name: java-17-openjdk directory exists
+    path: /usr/lib/jvm/java-17-openjdk
+    shouldExist: true
+  - name: java-17-openjdk/bin/java exists
+    path: /usr/lib/jvm/java-17-openjdk/bin/java
+    shouldExist: true
+  - name: /usr/lib/jvm/default-jvm does NOT exist for 17
+    path: /usr/lib/jvm/default-jvm
+    shouldExist: false
+
+metadataTest:
+  labels:
+    - key: org.opencontainers.image.title
+      value: java-jre-17-fips
+    - key: org.opencontainers.image.description
+      value: "Java JRE 17 FIPS 140-2 Compatible"
+    - key: org.opencontainers.image.url
+      value: https://wolfi.dev
+    - key: org.opencontainers.image.version
+      value: "latest"

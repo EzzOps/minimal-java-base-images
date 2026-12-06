@@ -5,24 +5,37 @@ Three minimal, headless OpenJDK JRE base images (17 / 21 / 25) built with **apko
 
 ## Images
 
-| Version | Entrypoint | JAVA_HOME | Packages | Headless | Nonroot |
-|---------|------------|-----------|----------|:--------:|:-------:|
-| **17** | `/usr/lib/jvm/java-17-openjdk/bin/java` | `/usr/lib/jvm/java-17-openjdk` | 21 | ✅ | 65532 |
-| **21** | `/usr/bin/java` → `default-jvm/bin/java` | `/usr/lib/jvm/default-jvm` | 29 | ✅ | 65532 |
-| **25** | `/usr/bin/java` → `default-jvm/bin/java` | `/usr/lib/jvm/default-jvm` | 29 | ✅ | 65532 |
+| Version | FIPS Tag | JAVA_HOME | Packages | Headless | Nonroot |
+|---------|----------|-----------|----------|:--------:|:-------:|
+| **17** | `ghcr.io/ezzops/java-jre-headless:17` | `/usr/lib/jvm/java-17-openjdk` | 21 | ✅ | 65532 |
+| **17 FIPS** | `ghcr.io/ezzops/java-jre-headless-fips:17` | `/usr/lib/jvm/java-17-openjdk` | 21+ | ✅ | 65532 |
+| **21** | `ghcr.io/ezzops/java-jre-headless:21` | `/usr/lib/jvm/default-jvm` | 29 | ✅ | 65532 |
+| **21 FIPS** | `ghcr.io/ezzops/java-jre-headless-fips:21` | `/usr/lib/jvm/default-jvm` | 29+ | ✅ | 65532 |
+| **25** | `ghcr.io/ezzops/java-jre-headless:25` | `/usr/lib/jvm/default-jvm` | 29 | ✅ | 65532 |
+| **25 FIPS** | `ghcr.io/ezzops/java-jre-headless-fips:25` | `/usr/lib/jvm/default-jvm` | 29+ | ✅ | 65532 |
 
 All images: **no `/bin/sh`, no `/bin/busybox`**, org.opencontainers.image.* labels, embedded SPDX SBOMs at `var/lib/db/sbom/`, zero X11/GUI packages.
+
+FIPS images: FIPS 140-2 compatible crypto configuration via BouncyCastle FIPS (BouncyCastle FIPS JARs must be added manually — see `docs/migration-fips.md`).
 
 ## Usage
 
 ```bash
-# Pull (major tag only — NO latest)
+# Pull standard images (major tag only — NO latest)
 docker pull ghcr.io/ezzops/java-jre-headless:17
 docker pull ghcr.io/ezzops/java-jre-headless:21
 docker pull ghcr.io/ezzops/java-jre-headless:25
 
-# Run
+# Pull FIPS images (major tag only — NO latest)
+docker pull ghcr.io/ezzops/java-jre-headless-fips:17
+docker pull ghcr.io/ezzops/java-jre-headless-fips:21
+docker pull ghcr.io/ezzops/java-jre-headless-fips:25
+
+# Run standard
 docker run --rm ghcr.io/ezzops/java-jre-headless:21 -version
+
+# Run FIPS
+docker run --rm ghcr.io/ezzops/java-jre-headless-fips:21 -version
 ```
 
 ## Build Locally
@@ -49,7 +62,8 @@ Requires: Docker, Linux x86_64. No Go toolchain needed.
 - **Packages:** Wolfi (`packages.wolfi.dev`, signed, public)
 - **Build:** apko v1.5.7 (pinned binary), container-structure-test v1.22.1
 - **SBOMs:** SPDX, embedded per-image via apko `--sbom`
-- **CI:** GitHub Actions → `ghcr.io/EzzOps/java-jre-N:N` (major tags only)
+- **CI:** GitHub Actions → `ghcr.io/ezzops/java-jre-headless:N` and `ghcr.io/ezzops/java-jre-headless-fips:N` (major tags only)
+- **FIPS Migration Guide:** [`docs/migration-fips.md`](docs/migration-fips.md)
 
 ---
 

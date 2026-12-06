@@ -1,0 +1,75 @@
+schemaVersion: 2.0.0
+
+# ===== Image 25 FIPS specific tests =====
+
+commandTests:
+  # java -version → prints to stderr with "version "25."
+  - name: java version 25
+    command: /usr/bin/java
+    args: ["-version"]
+    exitCode: 0
+    expectedError:
+      - 'version "25\.'  # 25.0.5.1
+
+  # java -XshowSettings:properties -version → prints runtime version to stderr
+  - name: java runtime version 25
+    command: /usr/bin/java
+    args: ["-XshowSettings:properties", "-version"]
+    exitCode: 0
+    expectedError:
+      - 'java.runtime.version = 25\.'  # 25.0.5.1
+
+  # java -XshowSettings:properties -version → timezone property check
+  - name: java timezone property (default TZ env)
+    command: /usr/bin/java
+    args: ["-XshowSettings:properties", "-version"]
+    exitCode: 0
+    expectedError:
+      - 'user.timezone = Africa/Cairo'
+
+  # java -XshowSettings:properties -version → locale property check
+  - name: java locale properties (UTF-8)
+    command: /usr/bin/java
+    args: ["-XshowSettings:properties", "-version"]
+    exitCode: 0
+    expectedError:
+      - 'user.language = en'
+      - 'user.country ='
+      - 'file.encoding = UTF-8'
+
+  # java -XshowSettings:properties -version → java.home check
+  - name: java.home property
+    command: /usr/bin/java
+    args: ["-XshowSettings:properties", "-version"]
+    exitCode: 0
+    expectedError:
+      - 'java.home = /usr/lib/jvm/default-jvm'
+
+  # Quick smoke test: -version exits 0 (JVM boots)
+  - name: java boots
+    command: /usr/bin/java
+    args: ["-version"]
+    exitCode: 0
+
+fileExistenceTests:
+  # 25 uses openjdk-25-jre-headless + openjdk-25-default-jvm-headless
+  - name: default-jvm symlink exists
+    path: /usr/lib/jvm/default-jvm
+    shouldExist: true
+  - name: java-25-openjdk directory exists
+    path: /usr/lib/jvm/java-25-openjdk
+    shouldExist: true
+  - name: /usr/bin/java symlink exists
+    path: /usr/bin/java
+    shouldExist: true
+
+metadataTest:
+  labels:
+    - key: org.opencontainers.image.title
+      value: java-jre-25-fips
+    - key: org.opencontainers.image.description
+      value: "Java JRE 25 FIPS 140-2 Compatible"
+    - key: org.opencontainers.image.url
+      value: https://wolfi.dev
+    - key: org.opencontainers.image.version
+      value: "latest"
