@@ -5,6 +5,7 @@ contents:
     - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
   packages:
     - openjdk-17-jre-base
+    - ca-certificates-bundle
 environment:
   JAVA_HOME: /usr/lib/jvm/java-17-openjdk
 accounts:

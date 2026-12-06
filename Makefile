@@ -26,10 +26,7 @@ generate:
 	sed -i '/openjdk-17-jre-headless/d; /openjdk-17-default-jvm-headless/d' images/java-jre-17.yaml
 	sed -i '/ca-certificates-bundle/i\    - openjdk-17-jre-base' images/java-jre-17.yaml
 	sed -i 's|JAVA_HOME: /usr/lib/jvm/default-jvm|JAVA_HOME: /usr/lib/jvm/java-17-openjdk|' images/java-jre-17.yaml
-	sed -i '/^  environment:/a\  shell-fragment: |' images/java-jre-17.yaml
-	sed -i '/^  shell-fragment: |/a\    if [ ! -e /usr/bin/java ] \&\& [ -e /usr/lib/jvm/java-17-openjdk/bin/java ]; then' images/java-jre-17.yaml
-	sed -i '/^    if /a\      ln -s /usr/lib/jvm/java-17-openjdk/bin/java /usr/bin/java' images/java-jre-17.yaml
-	sed -i '/^      ln -s/a\    fi' images/java-jre-17.yaml
+	sed -i 's|command: /usr/bin/java|command: /usr/lib/jvm/java-17-openjdk/bin/java|' images/java-jre-17.yaml
 	sed "s/{{N}}/21/g" images/jre.yaml.tpl > images/java-jre-21.yaml
 	sed "s/{{N}}/25/g" images/jre.yaml.tpl > images/java-jre-25.yaml
 
