@@ -6,6 +6,8 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * *'  # daily at 06:00 UTC to pick up Wolfi security patches
 
 jobs:
   build-and-test:
@@ -13,6 +15,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      security-events: write  # for Trivy SARIF upload
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,3 +41,56 @@ jobs:
             docker tag java-jre-headless:$version-dev ghcr.io/ezzops/java-jre-headless:$version
             docker push ghcr.io/ezzops/java-jre-headless:$version
           done
+
+  # Trivy vulnerability scan (runs on schedule, push to main, and PR)
+  # Scans images from GHCR directly - no dependency on build-and-test
+  trivy-scan:
+    if: github.event_name == 'schedule' || github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+      security-events: write
+    steps:
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'image'
+          scan-ref: 'ghcr.io/ezzops/java-jre-headless:17'
+          format: 'sarif'
+          output: 'trivy-17.sarif'
+          exit-code: '0'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH,MEDIUM'
+
+      - name: Run Trivy vulnerability scanner (21)
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'image'
+          scan-ref: 'ghcr.io/ezzops/java-jre-headless:21'
+          format: 'sarif'
+          output: 'trivy-21.sarif'
+          exit-code: '0'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH,MEDIUM'
+
+      - name: Run Trivy vulnerability scanner (25)
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'image'
+          scan-ref: 'ghcr.io/ezzops/java-jre-headless:25'
+          format: 'sarif'
+          output: 'trivy-25.sarif'
+          exit-code: '0'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH,MEDIUM'
+
+      - name: Upload Trivy results to GitHub Security
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: 'trivy-*.sarif'
+          category: 'trivy-container'
