@@ -2,7 +2,7 @@
 #
 # `make tools` downloads pinned release binaries (sha256-verified) into
 # out/tools/ (gitignored). No Go toolchain is required. If you prefer to
-# build from source instead: apko's module path is chainguard.dev/apko
+# build from source instead: apko's module path is chainguard-dev/apko
 # (GitHub repo chainguard-dev/apko, main package at the module root) and
 # needs Go >= 1.27.0; container-structure-test is at
 # github.com/GoogleContainerTools/container-structure-test with main in
@@ -22,12 +22,16 @@ VERSIONS := 17 21 25
 
 .PHONY: generate
 generate:
-	for v in $(VERSIONS); do \
-		sed "s/{{N}}/$$v/g" images/jre.yaml.tpl > images/java-jre-$$v.yaml; \
-		if [ "$$v" = "17" ]; then \
-			sed -i 's/openjdk-17-jre-headless/openjdk-17-jre-base/; s/openjdk-17-default-jvm-headless/openjdk-17-default-jvm/' images/java-jre-17.yaml; \
-		fi; \
-	done
+	sed "s/{{N}}/17/g" images/jre.yaml.tpl > images/java-jre-17.yaml
+	sed -i '/openjdk-17-jre-headless/d; /openjdk-17-default-jvm-headless/d' images/java-jre-17.yaml
+	sed -i '/ca-certificates-bundle/i\    - openjdk-17-jre-base' images/java-jre-17.yaml
+	sed -i 's|JAVA_HOME: /usr/lib/jvm/default-jvm|JAVA_HOME: /usr/lib/jvm/java-17-openjdk|' images/java-jre-17.yaml
+	sed -i '/^  environment:/a\  shell-fragment: |' images/java-jre-17.yaml
+	sed -i '/^  shell-fragment: |/a\    if [ ! -e /usr/bin/java ] \&\& [ -e /usr/lib/jvm/java-17-openjdk/bin/java ]; then' images/java-jre-17.yaml
+	sed -i '/^    if /a\      ln -s /usr/lib/jvm/java-17-openjdk/bin/java /usr/bin/java' images/java-jre-17.yaml
+	sed -i '/^      ln -s/a\    fi' images/java-jre-17.yaml
+	sed "s/{{N}}/21/g" images/jre.yaml.tpl > images/java-jre-21.yaml
+	sed "s/{{N}}/25/g" images/jre.yaml.tpl > images/java-jre-25.yaml
 
 .PHONY: build
 build: tools

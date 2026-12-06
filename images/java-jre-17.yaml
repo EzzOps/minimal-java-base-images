@@ -5,10 +5,9 @@ contents:
     - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
   packages:
     - openjdk-17-jre-base
-    - openjdk-17-default-jvm
-    - ca-certificates-bundle
+    - ca-certificates
 environment:
-  JAVA_HOME: /usr/lib/jvm/default-jvm
+  JAVA_HOME: /usr/lib/jvm/java-17-openjdk
 accounts:
   users:
     - username: nonroot
@@ -16,7 +15,7 @@ accounts:
       gid: 65532
   run-as: 65532
 entrypoint:
-  command: /usr/bin/java
+  command: /usr/lib/jvm/java-17-openjdk/bin/java
 annotations:
   org.opencontainers.image.title: java-jre-17
   org.opencontainers.image.description: "Java JRE 17"
