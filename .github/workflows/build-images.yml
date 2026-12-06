@@ -18,16 +18,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set git identity
-        run: |
-          git config --global user.name "EzzOps"
-          git config --global user.email "73319030+EzzOps@users.noreply.github.com"
-
       - name: Install tools
         run: make tools
-
-      - name: Generate YAMLs
-        run: make generate
 
       - name: Build images
         run: make build
@@ -40,13 +32,11 @@ jobs:
 
       - name: Push images (main only)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        env:
-          GH_PAT: ${{ secrets.GH_PAT }}
         run: |
-          echo "$GH_PAT" | docker login ghcr.io -u EzzOps --password-stdin
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.repository_owner }} --password-stdin
           # Tags: java-jre-N:N
           # Build makes: java-jre-N:N-dev
           for version in 17 21 25; do
-            docker tag java-jre-$version:$version-dev ghcr.io/EzzOps/java-jre-$version:$version
-            docker push ghcr.io/EzzOps/java-jre-$version:$version
+            docker tag java-jre-$version:$version-dev ghcr.io/${{ github.repository_owner }}/java-jre-$version:$version
+            docker push ghcr.io/${{ github.repository_owner }}/java-jre-$version:$version
           done
