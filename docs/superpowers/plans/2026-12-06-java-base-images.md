@@ -1,14 +1,14 @@
-# Java Base Images (apko + Wolfi + CST, property-equal to Chainguard adoptium-jre) — Implementation Plan v2
+# Java Base Images (apko + Wolfi + CST, property-equal to Chainguard adoptium-jre) — Implementation Plan v3
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Three general-purpose OpenJDK JRE base images (17/21/25) built with apko from **public, signed Wolfi** packages that **functionally equal** Chainguard's `adoptium-jre` reference image — same user, entrypoint, `JAVA_HOME`, no-shell base, labels, and embedded SPDX SBOM — gated 100% by a property-based container-structure-test suite, published to `ghcr.io/EzzOps`.
+**Goal:** Three general-purpose OpenJDK JRE base images (17/21/25) built with apko from **public, signed Wolfi** packages that **functionally equal** Chainguard's `adoptium-jre` reference image — same user, entrypoint, no-GUI headless runtime, labels, and embedded SPDX SBOM — gated 100% by a property-based container-structure-test suite, published to `ghcr.io/EzzOps`.
 
-**Architecture:** One apko template + Makefile generates `images/java-jre-{17,21,25}.yaml`. Each image = `wolfi-base` + `openjdk-N-jre-headless` + `openjdk-N-default-jvm-headless` (gives `JAVA_HOME=/usr/lib/jvm/default-jvm`), `USER: nonroot`, `ENTRYPOINT ["/usr/bin/java"]`, `org.opencontainers.*` labels, apko `--sbom` embedding. A property-based CST suite (`cst/common.yaml` + per-version) asserts the equality table from the spec; a `make verify` step checks the entrypoint via `docker inspect` (CST can't). GitHub Actions builds, gates on 100% CST+verify, then pushes major-only tags.
+**Architecture:** One apko template + Makefile generates `images/java-jre-{17,21,25}.yaml`. **Per-major package sets differ** (see Property-equality table): 21/25 use `openjdk-N-jre-headless` + `openjdk-N-default-jvm-headless` (gives `JAVA_HOME=/usr/lib/jvm/default-jvm`); **17 uses `openjdk-17-jre-base` only** (Wolfi has no headless/default-jvm-headless for 17; `jre-base` is the lean no-GUI runtime) with `JAVA_HOME=/usr/lib/jvm/java-17-openjdk` and a working `/usr/bin/java` (symlink or equivalent — see Task 2). All: `USER: nonroot`, `ENTRYPOINT ["/usr/bin/java"]`, `org.opencontainers.*` labels, apko `--sbom` embedding, **no X11/GUI packages in any image**. A property-based CST suite asserts the equality table; `make verify` checks entrypoint + no-GUI via docker inspect / package list. GitHub Actions builds, gates on 100% CST+verify, then pushes major-only tags.
 
 **Tech Stack:** apko v1.5.7 (pinned binary), container-structure-test v1.22.1 (pinned binary), docker, public signed Wolfi (`packages.wolfi.dev`), GitHub Actions, GHCR.
 
-**Spec:** `docs/superpowers/specs/2026-12-06-java-base-images-design.md` (read the **Re-baseline v2** section first — it supersedes conflicting v1 text).
+**Spec:** `docs/superpowers/specs/2026-12-06-java-base-images-design.md` (read the **Re-baseline v2** section + the **per-major package table**; v3 delta = the 17 headless/`jre-base` decision).
 
 ## Global Constraints
 
@@ -16,9 +16,13 @@
 - **No `latest` tag, ever.** Published tags are the major only: `java-jre-17:17`, `java-jre-21:21`, `java-jre-25:25`.
 - **x86_64 only.** No multi-arch.
 - **Use the public, signed Wolfi repo** (`packages.wolfi.dev`); keep apko signature verification on (never `--ignore-signatures`). Do NOT try to reach the private Chainguard `packages.cgr.dev` (403, no creds by design).
-- JVM package per image: `openjdk-N-jre-headless` **and** `openjdk-N-default-jvm-headless`.
+- JVM packages per image:
+  - 21/25: `openjdk-N-jre-headless` + `openjdk-N-default-jvm-headless`.
+  - 17: `openjdk-17-jre-base` only (Wolfi has no `-headless`/`default-jvm-headless` for 17; `jre-base` is the lean no-GUI runtime).
 - **No shell** in any image: assert `files.not_exist /bin/sh` and `/bin/busybox`; if `wolfi-base` pulls busybox, drop it.
-- `USER: nonroot` (uid 65532). `ENTRYPOINT ["/usr/bin/java"]`. `ENV JAVA_HOME=/usr/lib/jvm/default-jvm`.
+- `USER: nonroot` (uid 65532). `ENTRYPOINT ["/usr/bin/java"]`.
+- `ENV JAVA_HOME`: `/usr/lib/jvm/default-jvm` for 21/25; `/usr/lib/jvm/java-17-openjdk` for 17 (documented deviations D1/D2).
+- **17 extras:** a working `/usr/bin/java` must exist on image 17 (e.g. symlink `/usr/bin/java → ../lib/jvm/java-17-openjdk/bin/java`) since `jre-base` alone leaves it dangling.
 - Keep apko's default SBOM generation (`--sbom`, spdx) so SBOMs embed at `var/lib/db/sbom/` like the reference.
 - An image is pushed only when **all** CST cases **and** the entrypoint verify pass.
 - **Never write a GitHub token or Chainguard token into any committed file, the remote URL, or the workflow.**

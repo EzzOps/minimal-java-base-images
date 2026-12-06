@@ -22,6 +22,16 @@ distro entry (OpenJDK-vs-Adoptium) — an accepted, documented difference.
 **Chosen version set (user decision):** **17 / 21 / 25** (LTS majors only;
 the reference's major 27 is excluded as non-LTS).
 
+**Per-major package + JAVA_HOME mapping (user decision, 2026-12-06):**
+
+| Major | JVM packages | `JAVA_HOME` | Notes |
+|---|---|---|---|
+| 17 | `openjdk-17-jre-base` (+ ca-certificates-bundle) | `/usr/lib/jvm/java-17-openjdk` | Wolfi has no `-headless`/`default-jvm-headless` for 17; `jre-base` is the lean no-GUI runtime (verified: 21 pkgs, zero X11). Deviation D1: 17-only `JAVA_HOME` path; D2: image adds a `/usr/bin/java → ../lib/jvm/java-17-openjdk/bin/java` symlink (the package-provided link dangles without `default-jvm`). |
+| 21 | `openjdk-21-jre-headless`, `openjdk-21-default-jvm-headless` | `/usr/lib/jvm/default-jvm` | exact reference shape |
+| 25 | `openjdk-25-jre-headless`, `openjdk-25-default-jvm-headless` | `/usr/lib/jvm/default-jvm` | exact reference shape |
+
+All three images remain headless (no X11/GUI packages in any of them).
+
 **Property-equality target** (what "equal" means, asserted per image):
 
 | Property | Reference value | Our assertion |
