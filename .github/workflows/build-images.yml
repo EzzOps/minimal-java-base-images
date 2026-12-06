@@ -33,30 +33,11 @@ jobs:
       - name: Run verification
         run: make verify
 
-      - name: Push images (main only)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
-          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.repository_owner }} --password-stdin
-          for version in 17 21 25; do
-            docker tag java-jre-headless:$version-dev ghcr.io/ezzops/java-jre-headless:$version
-            docker push ghcr.io/ezzops/java-jre-headless:$version
-          done
-
-  # Trivy vulnerability scan (runs on schedule, push to main, and PR)
-  # Scans images from GHCR directly - no dependency on build-and-test
-  trivy-scan:
-    if: github.event_name == 'schedule' || github.event_name == 'push' || github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: read
-      security-events: write
-    steps:
-      - name: Run Trivy vulnerability scanner
+      - name: Run Trivy vulnerability scanner (local images)
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: 'image'
-          scan-ref: 'ghcr.io/ezzops/java-jre-headless:17'
+          scan-ref: 'java-jre-headless:17-dev'
           format: 'sarif'
           output: 'trivy-17.sarif'
           exit-code: '0'
@@ -68,7 +49,7 @@ jobs:
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: 'image'
-          scan-ref: 'ghcr.io/ezzops/java-jre-headless:21'
+          scan-ref: 'java-jre-headless:21-dev'
           format: 'sarif'
           output: 'trivy-21.sarif'
           exit-code: '0'
@@ -80,7 +61,7 @@ jobs:
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: 'image'
-          scan-ref: 'ghcr.io/ezzops/java-jre-headless:25'
+          scan-ref: 'java-jre-headless:25-dev'
           format: 'sarif'
           output: 'trivy-25.sarif'
           exit-code: '0'
@@ -96,12 +77,9 @@ jobs:
           category: 'trivy-container'
 
       - name: Generate dynamic vulnerability badges
-        if: github.event_name == 'schedule' || github.event_name == 'push'
-        run: |
-          python3 scripts/generate-badges.py
+        run: python3 scripts/generate-badges.py
 
       - name: Commit and push badges
-        if: github.event_name == 'schedule' || github.event_name == 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -112,3 +90,12 @@ jobs:
           fi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push images (main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.repository_owner }} --password-stdin
+          for version in 17 21 25; do
+            docker tag java-jre-headless:$version-dev ghcr.io/ezzops/java-jre-headless:$version
+            docker push ghcr.io/ezzops/java-jre-headless:$version
+          done
