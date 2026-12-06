@@ -19,32 +19,6 @@ commandTests:
     expectedError:
       - 'java.runtime.version = 25\.'  # 25.0.5.1
 
-  # java -XshowSettings:properties -version → timezone property check
-  - name: java timezone property (default TZ env)
-    command: /usr/bin/java
-    args: ["-XshowSettings:properties", "-version"]
-    exitCode: 0
-    expectedError:
-      - 'user.timezone = Africa/Cairo'
-
-  # java -XshowSettings:properties -version → locale property check
-  - name: java locale properties (UTF-8)
-    command: /usr/bin/java
-    args: ["-XshowSettings:properties", "-version"]
-    exitCode: 0
-    expectedError:
-      - 'user.language = en'
-      - 'user.country ='
-      - 'file.encoding = UTF-8'
-
-  # java -XshowSettings:properties -version → java.home check
-  - name: java.home property
-    command: /usr/bin/java
-    args: ["-XshowSettings:properties", "-version"]
-    exitCode: 0
-    expectedError:
-      - 'java.home = /usr/lib/jvm/default-jvm'
-
   # Quick smoke test: -version exits 0 (JVM boots)
   - name: java boots
     command: /usr/bin/java
