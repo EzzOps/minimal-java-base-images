@@ -35,6 +35,6 @@ jobs:
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.repository_owner }} --password-stdin
           for version in 17 21 25; do
-            docker tag java-jre-headless:$$version-dev ghcr.io/ezzops/java-jre-headless:$$version
-            docker push ghcr.io/ezzops/java-jre-headless:$$version
+            docker tag java-jre-headless:$version-dev ghcr.io/ezzops/java-jre-headless:$version
+            docker push ghcr.io/ezzops/java-jre-headless:$version
           done
