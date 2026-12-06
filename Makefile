@@ -18,6 +18,20 @@ TOOLS_DIR ?= out/tools
 APKO ?= $(TOOLS_DIR)/apko
 CST ?= $(TOOLS_DIR)/cst
 
+VERSIONS := 17 21 25
+
+.PHONY: generate
+generate:
+	for v in $(VERSIONS); do \
+		sed "s/{{N}}/$$v/g" images/jre.yaml.tpl > images/java-jre-$$v.yaml; \
+	done
+
+.PHONY: build
+build: tools
+	for v in $(VERSIONS); do \
+		$(APKO) build --arch x86_64 images/java-jre-$$v.yaml java-jre-$$v:$$v-dev out/java-jre-$$v.tar; \
+	done
+
 APKO_URL = https://github.com/chainguard-dev/apko/releases/download/v$(APKO_VERSION)/apko_$(APKO_VERSION)_linux_amd64.tar.gz
 CST_URL = https://github.com/GoogleContainerTools/container-structure-test/releases/download/v$(CST_VERSION)/container-structure-test-linux-amd64
 

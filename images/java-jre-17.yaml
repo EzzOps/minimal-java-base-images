@@ -1,0 +1,24 @@
+contents:
+  repositories:
+    - https://packages.wolfi.dev/os
+  keyring:
+    - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+  packages:
+    - openjdk-17-jre-headless
+    - openjdk-17-default-jvm-headless
+    - ca-certificates-bundle
+environment:
+  JAVA_HOME: /usr/lib/jvm/default-jvm
+accounts:
+  users:
+    - username: nonroot
+      uid: 65532
+      gid: 65532
+  run-as: 65532
+entrypoint:
+  command: /usr/bin/java
+annotations:
+  org.opencontainers.image.title: java-jre-17
+  org.opencontainers.image.description: "Java JRE 17"
+  org.opencontainers.image.url: https://wolfi.dev
+  org.opencontainers.image.version: "latest"
