@@ -1,12 +1,6 @@
-# Tooling for the java-base-images pipeline (x86_64 only).
+# Java Base Images (x86_64 only)
 #
-# `make tools` downloads pinned release binaries (sha256-verified) into
-# out/tools/ (gitignored). No Go toolchain is required. If you prefer to
-# build from source instead: apko's module path is chainguard-dev/apko
-# (GitHub repo chainguard-dev/apko, main package at the module root) and
-# needs Go >= 1.27.0; container-structure-test is at
-# github.com/GoogleContainerTools/container-structure-test with main in
-# cmd/container-structure-test and needs Go >= 1.22.
+# `make tools` downloads pinned release binaries into out/tools/ (gitignored).
 
 APKO_VERSION ?= 1.5.7
 APKO_SHA256 ?= dcc9939ed8d7385483d93b1e2170e17cc7c591a45e6594cd53c79a5b4acf1b5d
@@ -19,16 +13,6 @@ APKO ?= $(TOOLS_DIR)/apko
 CST ?= $(TOOLS_DIR)/cst
 
 VERSIONS := 17 21 25
-
-.PHONY: generate
-generate:
-	sed "s/{{N}}/17/g" images/jre.yaml.tpl > images/java-jre-17.yaml
-	sed -i '/openjdk-17-jre-headless/d; /openjdk-17-default-jvm-headless/d' images/java-jre-17.yaml
-	sed -i '/ca-certificates-bundle/i\    - openjdk-17-jre-base' images/java-jre-17.yaml
-	sed -i 's|JAVA_HOME: /usr/lib/jvm/default-jvm|JAVA_HOME: /usr/lib/jvm/java-17-openjdk|' images/java-jre-17.yaml
-	sed -i 's|command: /usr/bin/java|command: /usr/lib/jvm/java-17-openjdk/bin/java|' images/java-jre-17.yaml
-	sed "s/{{N}}/21/g" images/jre.yaml.tpl > images/java-jre-21.yaml
-	sed "s/{{N}}/25/g" images/jre.yaml.tpl > images/java-jre-25.yaml
 
 .PHONY: build
 build: tools
@@ -62,8 +46,6 @@ verify:
 			exit 1; \
 		fi; \
 		echo "  User OK: $$actual_user"; \
-		\
-		# Check embedded SBOM at var/lib/db/sbom/ \
 		echo "  Checking embedded SBOM..."; \
 		sbom_count=$$(docker export $$(docker create java-jre-$$v:$$v-dev) 2>/dev/null | tar tf - | grep -c '^var/lib/db/sbom/.*\.spdx\.json$$' || true); \
 		if [ "$$sbom_count" -eq 0 ]; then \
@@ -74,26 +56,20 @@ verify:
 	done
 	@echo "=== All verify checks passed ==="
 
-# cst-test: run CST suites (common + per-version) for all images
+# cst-test: run CST suites
 .PHONY: cst-test
 cst-test: tools
 	@echo "=== Running CST tests for all images ==="
 	@for v in $(VERSIONS); do \
-		echo "--- CST for java-jre-$$v:$$v-dev ---"; \
-		if [ "$$v" = "17" ]; then \
-			java_path="/usr/lib/jvm/java-17-openjdk/bin/java"; \
-		else \
-			java_path="/usr/bin/java"; \
-		fi; \
 		$(CST) test --image java-jre-$$v:$$v-dev \
 			--config cst/common.yaml \
 			--config cst/java-jre-$$v.yaml; \
 	done
 	@echo "=== All CST tests passed ==="
 
-# test = generate + build + cst-test + verify
+# test = build + cst-test + verify
 .PHONY: test
-test: generate build cst-test verify
+test: build cst-test verify
 	@echo "=== All tests passed ==="
 
 APKO_URL = https://github.com/chainguard-dev/apko/releases/download/v$(APKO_VERSION)/apko_$(APKO_VERSION)_linux_amd64.tar.gz
