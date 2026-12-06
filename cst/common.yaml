@@ -27,3 +27,13 @@ fileExistenceTests:
   - name: java default-ca-certs directory exists
     path: /etc/ssl/certs/java
     shouldExist: true
+
+  # Timezone data (production safety: correct date/time)
+  - name: timezone data exists
+    path: /usr/share/zoneinfo
+    shouldExist: true
+
+  # UTF-8 locale support (production safety: Arabic and all scripts)
+  - name: UTF-8 charmap exists
+    path: /usr/share/i18n/charmaps/UTF-8.gz
+    shouldExist: true

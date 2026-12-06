@@ -6,8 +6,13 @@ contents:
   packages:
     - openjdk-17-jre-base
     - ca-certificates-bundle
+    - tzdata
+    - glibc-locales
 environment:
   JAVA_HOME: /usr/lib/jvm/java-17-openjdk
+  LANG: C.UTF-8
+  LC_ALL: C.UTF-8
+  TZ: UTC
 accounts:
   users:
     - username: nonroot

@@ -7,8 +7,13 @@ contents:
     - openjdk-25-jre-headless
     - openjdk-25-default-jvm-headless
     - ca-certificates-bundle
+    - tzdata
+    - glibc-locales
 environment:
   JAVA_HOME: /usr/lib/jvm/default-jvm
+  LANG: C.UTF-8
+  LC_ALL: C.UTF-8
+  TZ: UTC
 accounts:
   users:
     - username: nonroot
