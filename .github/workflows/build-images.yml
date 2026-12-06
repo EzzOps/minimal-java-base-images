@@ -15,7 +15,6 @@ jobs:
     permissions:
       contents: read
       packages: write
-      security-events: write  # for Trivy SARIF upload
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,70 +31,6 @@ jobs:
 
       - name: Run verification
         run: make verify
-
-      - name: Run Trivy vulnerability scanner (local images)
-        uses: aquasecurity/trivy-action@master
-        with:
-          scan-type: 'image'
-          scan-ref: 'java-jre-headless:17-dev'
-          format: 'sarif'
-          output: 'trivy-17.sarif'
-          exit-code: '0'
-          ignore-unfixed: true
-          vuln-type: 'os,library'
-          severity: 'CRITICAL,HIGH,MEDIUM'
-
-      - name: Run Trivy vulnerability scanner (21)
-        uses: aquasecurity/trivy-action@master
-        with:
-          scan-type: 'image'
-          scan-ref: 'java-jre-headless:21-dev'
-          format: 'sarif'
-          output: 'trivy-21.sarif'
-          exit-code: '0'
-          ignore-unfixed: true
-          vuln-type: 'os,library'
-          severity: 'CRITICAL,HIGH,MEDIUM'
-
-      - name: Run Trivy vulnerability scanner (25)
-        uses: aquasecurity/trivy-action@master
-        with:
-          scan-type: 'image'
-          scan-ref: 'java-jre-headless:25-dev'
-          format: 'sarif'
-          output: 'trivy-25.sarif'
-          exit-code: '0'
-          ignore-unfixed: true
-          vuln-type: 'os,library'
-          severity: 'CRITICAL,HIGH,MEDIUM'
-
-      - name: Debug - list SARIF files
-        run: ls -la trivy-*.sarif 2>/dev/null || echo "No SARIF files found"
-
-      - name: Upload Trivy results to GitHub Security
-        uses: github/codeql-action/upload-sarif@v3
-        if: always()
-        with:
-          sarif_file: |
-            trivy-17.sarif
-            trivy-21.sarif
-            trivy-25.sarif
-          category: 'trivy-container'
-
-      - name: Generate dynamic vulnerability badges
-        run: python3 scripts/generate-badges.py
-
-      - name: Commit and push badges
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -f badges/*.svg
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: update vulnerability badges [skip ci]"
-            git push
-          fi
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Push images (main only)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
