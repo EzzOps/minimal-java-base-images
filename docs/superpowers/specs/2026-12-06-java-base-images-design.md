@@ -1,7 +1,49 @@
 # Design: General-purpose Java base images from apko + Chainguard (Wolfi)
 
 Date: 2026-12-06
-Status: awaiting approval
+Status: v2 (re-baselined) — awaiting approval of the v2 delta
+
+## Re-baseline v2 (2026-12-06, user requirement) — supersedes conflicting v1 details
+
+**New target:** the three images must **functionally equal** Chainguard's own
+reference image
+`cgr.dev/29b6b269fb3fb31c607a588defdadf4df86ba3dc/adoptium-jre:latest-headless`
+(Adoptium OpenJDK 27 headless JRE; 32 installed packages; per-package SPDX
+SBOMs embedded at `var/lib/db/sbom/`).
+
+**Chosen path (user decision):** *functional equality from the public Wolfi
+package repo* — no Chainguard private-repo credentials. The JVM package is
+Wolfi's `openjdk-N-jre-headless` (public, signed, reachable at
+`packages.wolfi.dev`), **not** the reference's `adoptium-openjdk-*` (which
+live in Chainguard's private repo, 403 without a token). The SBOMs therefore
+match in *structure and all supporting packages* and differ only in the JVM
+distro entry (OpenJDK-vs-Adoptium) — an accepted, documented difference.
+
+**Chosen version set (user decision):** **17 / 21 / 25** (LTS majors only;
+the reference's major 27 is excluded as non-LTS).
+
+**Property-equality target** (what "equal" means, asserted per image):
+
+| Property | Reference value | Our assertion |
+|---|---|---|
+| `USER` | `65532` (nonroot) | `users.exist nonroot uid 65532` + config `USER: nonroot` |
+| `ENTRYPOINT` | `["/usr/bin/java"]` | image yaml `entrypoint: ["/usr/bin/java"]` (verified via docker inspect, not CST) |
+| `ENV JAVA_HOME` | `/usr/lib/jvm/default-jvm` | install `openjdk-N-default-jvm-headless` + `env: JAVA_HOME=/usr/lib/jvm/default-jvm` |
+| shell | absent (no `/bin/sh`, no `busybox`) | `files.not_exist` for both; drop `busybox` if the base pulls it |
+| labels | `org.opencontainers.image.*` | same keys; `title` = `java-jre-N` |
+| SBOM | SPDX embedded at `var/lib/db/sbom/` | apko `--sbom` (default on, spdx) → same layout |
+| runtime | `java -version` major N | `exec` regex `version "N\.` |
+
+Everything else in this document that conflicts with the above (e.g. v1's
+"no entrypoint" stance, any OpenJDK-vs-Adoptium assumption, the `:latest`
+discussion) is superseded. What stands: three images, apko + signed public
+Wolfi, CST as the 100% gate, major-version tags only (no `latest`), x86_64,
+GHCR, GitHub Actions, `make tools` pinned-binary tooling (Task 1, complete).
+
+---
+
+# v1 design (superseded where conflicting — kept for the parts that stand)
+
 
 ## Intent and why
 
