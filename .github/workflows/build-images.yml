@@ -39,7 +39,7 @@ jobs:
           scan-type: 'image'
           scan-ref: 'java-jre-headless:17-dev'
           format: 'sarif'
-          output: 'trivy-17.sarif'
+          output: '${{ github.workspace }}/trivy-17.sarif'
           exit-code: '0'
           ignore-unfixed: true
           vuln-type: 'os,library'
@@ -51,7 +51,7 @@ jobs:
           scan-type: 'image'
           scan-ref: 'java-jre-headless:21-dev'
           format: 'sarif'
-          output: 'trivy-21.sarif'
+          output: '${{ github.workspace }}/trivy-21.sarif'
           exit-code: '0'
           ignore-unfixed: true
           vuln-type: 'os,library'
@@ -63,7 +63,7 @@ jobs:
           scan-type: 'image'
           scan-ref: 'java-jre-headless:25-dev'
           format: 'sarif'
-          output: 'trivy-25.sarif'
+          output: '${{ github.workspace }}/trivy-25.sarif'
           exit-code: '0'
           ignore-unfixed: true
           vuln-type: 'os,library'
@@ -73,11 +73,12 @@ jobs:
         uses: github/codeql-action/upload-sarif@v3
         if: always()
         with:
-          sarif_file: 'trivy-*.sarif'
+          sarif_file: '${{ github.workspace }}/trivy-*.sarif'
           category: 'trivy-container'
 
       - name: Generate dynamic vulnerability badges
         run: python3 scripts/generate-badges.py
+        working-directory: ${{ github.workspace }}
 
       - name: Commit and push badges
         run: |
@@ -90,6 +91,7 @@ jobs:
           fi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        working-directory: ${{ github.workspace }}
 
       - name: Push images (main only)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
