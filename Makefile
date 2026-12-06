@@ -24,12 +24,18 @@ VERSIONS := 17 21 25
 generate:
 	for v in $(VERSIONS); do \
 		sed "s/{{N}}/$$v/g" images/jre.yaml.tpl > images/java-jre-$$v.yaml; \
+		if [ "$$v" = "17" ]; then \
+			sed -i 's/openjdk-17-jre-headless/openjdk-17-jre-base/; s/openjdk-17-default-jvm-headless/openjdk-17-default-jvm/' images/java-jre-17.yaml; \
+		fi; \
 	done
 
 .PHONY: build
 build: tools
 	for v in $(VERSIONS); do \
-		$(APKO) build --arch x86_64 images/java-jre-$$v.yaml java-jre-$$v:$$v-dev out/java-jre-$$v.tar; \
+		$(APKO) build --arch amd64 --sbom-path out/ images/java-jre-$$v.yaml java-jre-$$v:$$v-dev out/java-jre-$$v.tar; \
+		docker load -q < out/java-jre-$$v.tar; \
+		docker tag java-jre-$$v:$$v-dev-amd64 java-jre-$$v:$$v-dev; \
+		docker rmi java-jre-$$v:$$v-dev-amd64; \
 	done
 
 APKO_URL = https://github.com/chainguard-dev/apko/releases/download/v$(APKO_VERSION)/apko_$(APKO_VERSION)_linux_amd64.tar.gz

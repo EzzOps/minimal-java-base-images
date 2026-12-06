@@ -1,4 +1,5 @@
 .superpowers/
 *.tar
+*.spdx.json
 out/
 tmp/
