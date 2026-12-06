@@ -2,8 +2,6 @@
 
 Three minimal, headless OpenJDK JRE base images (17 / 21 / 25) built with **apko** from **public, signed Wolfi** packages. They **functionally equal** Chainguard's `adoptium-jre` reference image — same nonroot user, same entrypoint, no shell, embedded SPDX SBOMs — but use Wolfi's `openjdk-N-jre-headless` (public) instead of Chainguard's private Adoptium builds.
 
-![Vulnerabilities](badges/vulnerabilities.svg)
-![Last Scanned](badges/last-scanned.svg)
 ![Security Scan](https://github.com/ezzops/java-base-images/actions/workflows/build-images.yml/badge.svg)
 
 ## Images
