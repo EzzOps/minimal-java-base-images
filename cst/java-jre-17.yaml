@@ -1,24 +1,42 @@
 schemaVersion: 2.0.0
+
+# ===== Image 17 specific tests =====
+
 commandTests:
+  # java -version → prints to stderr with "version "17."
   - name: java version 17
     command: /usr/lib/jvm/java-17-openjdk/bin/java
     args: ["-version"]
     exitCode: 0
     expectedError:
       - 'version "17\.'
+
+  # java -XshowSettings:properties -version → prints runtime version to stderr
   - name: java runtime version 17
     command: /usr/lib/jvm/java-17-openjdk/bin/java
     args: ["-XshowSettings:properties", "-version"]
     exitCode: 0
     expectedError:
       - 'java.runtime.version = 17\.'
+
+  # Quick smoke test: -version exits 0 (JVM boots)
+  - name: java boots
+    command: /usr/lib/jvm/java-17-openjdk/bin/java
+    args: ["-version"]
+    exitCode: 0
+
 fileExistenceTests:
-  - name: java-17-openjdk exists
+  # 17 uses openjdk-17-jre-base (no default-jvm-headless)
+  - name: java-17-openjdk directory exists
     path: /usr/lib/jvm/java-17-openjdk
     shouldExist: true
   - name: java-17-openjdk/bin/java exists
     path: /usr/lib/jvm/java-17-openjdk/bin/java
     shouldExist: true
+  - name: /usr/lib/jvm/default-jvm does NOT exist for 17
+    path: /usr/lib/jvm/default-jvm
+    shouldExist: false
+
 metadataTest:
   labels:
     - key: org.opencontainers.image.title

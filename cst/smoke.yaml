@@ -1,0 +1,15 @@
+# CST Test Suite Smoke Test (Java Runtime)
+#
+# Runs a small Java program using the single-file source launcher
+# (available in Java 11+) to verify the runtime is fully functional
+# without needing a full build environment or `javac`.
+
+schemaVersion: 2.0.0
+
+commandTests:
+  - name: java runtime source-launcher smoke test
+    command: /usr/bin/java
+    args: ["/tmp/SmokeTest.java"]
+    exitCode: 0
+    expectedOutput:
+      - "SmokeTestPassed"

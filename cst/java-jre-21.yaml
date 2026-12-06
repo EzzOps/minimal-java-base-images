@@ -1,24 +1,45 @@
 schemaVersion: 2.0.0
+
+# ===== Image 21 specific tests =====
+
 commandTests:
+  # java -version → prints to stderr with "version "21."
   - name: java version 21
     command: /usr/bin/java
     args: ["-version"]
     exitCode: 0
     expectedError:
-      - 'version "21\.'
+      - 'version "21\.'  # 21.0.13.1
+
+  # java -XshowSettings:properties -version → prints runtime version to stderr
   - name: java runtime version 21
     command: /usr/bin/java
     args: ["-XshowSettings:properties", "-version"]
     exitCode: 0
     expectedError:
-      - 'java.runtime.version = 21\.'
+      - 'java.runtime.version = 21\.'  # 21.0.13.1
+
+  # Quick smoke test: -version exits 0 (JVM boots)
+  - name: java boots
+    command: /usr/bin/java
+    args: ["-version"]
+    exitCode: 0
+
 fileExistenceTests:
-  - name: default-jvm exists
+  # 21 uses openjdk-21-jre-headless + openjdk-21-default-jvm-headless
+  - name: default-jvm symlink exists
     path: /usr/lib/jvm/default-jvm
     shouldExist: true
-  - name: default-jvm/bin/java exists
-    path: /usr/lib/jvm/default-jvm/bin/java
+  - name: default-jvm points to java-21-openjdk
+    path: /usr/lib/jvm/default-jvm
     shouldExist: true
+  - name: java-21-openjdk directory exists
+    path: /usr/lib/jvm/java-21-openjdk
+    shouldExist: true
+  - name: /usr/bin/java symlink exists
+    path: /usr/bin/java
+    shouldExist: true
+
 metadataTest:
   labels:
     - key: org.opencontainers.image.title

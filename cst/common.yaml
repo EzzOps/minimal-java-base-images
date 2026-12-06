@@ -1,8 +1,29 @@
 schemaVersion: 2.0.0
+
+# ===== Shared property-equality tests (all images 17/21/25) =====
+
 fileExistenceTests:
+  # No shell (no /bin/sh, no /bin/busybox) — property equality requirement
   - name: no shell
     path: /bin/sh
     shouldExist: false
   - name: no busybox
     path: /bin/busybox
     shouldExist: false
+
+  # Core runtime artifacts must exist
+  - name: /usr/lib exists
+    path: /usr/lib
+    shouldExist: true
+  - name: /etc/os-release exists
+    path: /etc/os-release
+    shouldExist: true
+
+  # Java runtime safety checks
+  - name: java cacerts trust store exists
+    path: /etc/ssl/certs/java/cacerts
+    shouldExist: true
+
+  - name: java default-ca-certs directory exists
+    path: /etc/ssl/certs/java
+    shouldExist: true
