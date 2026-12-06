@@ -3,3 +3,7 @@
 *.spdx.json
 out/
 tmp/
+*.pem
+*.rsa.pub
+APKINDEX
+DESCRIPTION
