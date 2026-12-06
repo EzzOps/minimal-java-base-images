@@ -39,6 +39,63 @@ build: tools
 		docker rmi java-jre-$$v:$$v-dev-amd64; \
 	done
 
+# verify: docker inspect entrypoint + user, embedded SBOM check
+.PHONY: verify
+verify:
+	@echo "=== Verifying entrypoint, user, and embedded SBOM for all images ==="
+	@for v in $(VERSIONS); do \
+		echo "--- java-jre-$$v:$$v-dev ---"; \
+		if [ "$$v" = "17" ]; then \
+			expected_entrypoint='["/usr/lib/jvm/java-17-openjdk/bin/java"]'; \
+		else \
+			expected_entrypoint='["/usr/bin/java"]'; \
+		fi; \
+		actual_entrypoint=$$(docker inspect java-jre-$$v:$$v-dev --format '{{json .Config.Entrypoint}}'); \
+		if [ "$$actual_entrypoint" != "$$expected_entrypoint" ]; then \
+			echo "FAIL: entrypoint mismatch: expected $$expected_entrypoint, got $$actual_entrypoint"; \
+			exit 1; \
+		fi; \
+		echo "  Entrypoint OK: $$actual_entrypoint"; \
+		actual_user=$$(docker inspect java-jre-$$v:$$v-dev --format '{{.Config.User}}'); \
+		if [ "$$actual_user" != "65532" ] && [ "$$actual_user" != "nonroot" ]; then \
+			echo "FAIL: user mismatch: expected 65532/nonroot, got $$actual_user"; \
+			exit 1; \
+		fi; \
+		echo "  User OK: $$actual_user"; \
+		\
+		# Check embedded SBOM at var/lib/db/sbom/ \
+		echo "  Checking embedded SBOM..."; \
+		sbom_count=$$(docker export $$(docker create java-jre-$$v:$$v-dev) 2>/dev/null | tar tf - | grep -c '^var/lib/db/sbom/.*\.spdx\.json$$' || true); \
+		if [ "$$sbom_count" -eq 0 ]; then \
+			echo "FAIL: no embedded SBOM files found at var/lib/db/sbom/"; \
+			exit 1; \
+		fi; \
+		echo "  Embedded SBOM OK: $$sbom_count file(s) found"; \
+	done
+	@echo "=== All verify checks passed ==="
+
+# cst-test: run CST suites (common + per-version) for all images
+.PHONY: cst-test
+cst-test: tools
+	@echo "=== Running CST tests for all images ==="
+	@for v in $(VERSIONS); do \
+		echo "--- CST for java-jre-$$v:$$v-dev ---"; \
+		if [ "$$v" = "17" ]; then \
+			java_path="/usr/lib/jvm/java-17-openjdk/bin/java"; \
+		else \
+			java_path="/usr/bin/java"; \
+		fi; \
+		$(CST) test --image java-jre-$$v:$$v-dev \
+			--config cst/common.yaml \
+			--config cst/java-jre-$$v.yaml; \
+	done
+	@echo "=== All CST tests passed ==="
+
+# test = generate + build + cst-test + verify
+.PHONY: test
+test: generate build cst-test verify
+	@echo "=== All tests passed ==="
+
 APKO_URL = https://github.com/chainguard-dev/apko/releases/download/v$(APKO_VERSION)/apko_$(APKO_VERSION)_linux_amd64.tar.gz
 CST_URL = https://github.com/GoogleContainerTools/container-structure-test/releases/download/v$(CST_VERSION)/container-structure-test-linux-amd64
 

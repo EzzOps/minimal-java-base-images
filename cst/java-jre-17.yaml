@@ -1,0 +1,31 @@
+schemaVersion: 2.0.0
+commandTests:
+  - name: java version 17
+    command: /usr/lib/jvm/java-17-openjdk/bin/java
+    args: ["-version"]
+    exitCode: 0
+    expectedError:
+      - 'version "17\.'
+  - name: java runtime version 17
+    command: /usr/lib/jvm/java-17-openjdk/bin/java
+    args: ["-XshowSettings:properties", "-version"]
+    exitCode: 0
+    expectedError:
+      - 'java.runtime.version = 17\.'
+fileExistenceTests:
+  - name: java-17-openjdk exists
+    path: /usr/lib/jvm/java-17-openjdk
+    shouldExist: true
+  - name: java-17-openjdk/bin/java exists
+    path: /usr/lib/jvm/java-17-openjdk/bin/java
+    shouldExist: true
+metadataTest:
+  labels:
+    - key: org.opencontainers.image.title
+      value: java-jre-17
+    - key: org.opencontainers.image.description
+      value: "Java JRE 17"
+    - key: org.opencontainers.image.url
+      value: https://wolfi.dev
+    - key: org.opencontainers.image.version
+      value: "latest"

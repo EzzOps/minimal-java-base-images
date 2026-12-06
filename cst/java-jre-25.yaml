@@ -1,0 +1,31 @@
+schemaVersion: 2.0.0
+commandTests:
+  - name: java version 25
+    command: /usr/bin/java
+    args: ["-version"]
+    exitCode: 0
+    expectedError:
+      - 'version "25\.'
+  - name: java runtime version 25
+    command: /usr/bin/java
+    args: ["-XshowSettings:properties", "-version"]
+    exitCode: 0
+    expectedError:
+      - 'java.runtime.version = 25\.'
+fileExistenceTests:
+  - name: default-jvm exists
+    path: /usr/lib/jvm/default-jvm
+    shouldExist: true
+  - name: default-jvm/bin/java exists
+    path: /usr/lib/jvm/default-jvm/bin/java
+    shouldExist: true
+metadataTest:
+  labels:
+    - key: org.opencontainers.image.title
+      value: java-jre-25
+    - key: org.opencontainers.image.description
+      value: "Java JRE 25"
+    - key: org.opencontainers.image.url
+      value: https://wolfi.dev
+    - key: org.opencontainers.image.version
+      value: "latest"
