@@ -94,3 +94,21 @@ jobs:
         with:
           sarif_file: 'trivy-*.sarif'
           category: 'trivy-container'
+
+      - name: Generate dynamic vulnerability badges
+        if: github.event_name == 'schedule' || github.event_name == 'push'
+        run: |
+          python3 scripts/generate-badges.py
+
+      - name: Commit and push badges
+        if: github.event_name == 'schedule' || github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f badges/*.svg
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update vulnerability badges [skip ci]"
+            git push
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

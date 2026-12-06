@@ -8,3 +8,4 @@ tmp/
 *.rsa.pub
 APKINDEX
 DESCRIPTION
+badges/
