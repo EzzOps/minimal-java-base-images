@@ -12,7 +12,7 @@ environment:
   JAVA_HOME: /usr/lib/jvm/java-17-openjdk
   LANG: C.UTF-8
   LC_ALL: C.UTF-8
-  TZ: UTC
+  TZ: Africa/Cairo
 accounts:
   users:
     - username: nonroot
