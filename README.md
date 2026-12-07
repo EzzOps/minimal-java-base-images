@@ -1,7 +1,16 @@
+
 # Java Base Images (apko + Wolfi)
 
-Three minimal, headless OpenJDK JRE base images (17 / 21 / 25) built with **apko** from **public, signed Wolfi** packages. They **functionally equal** Chainguard's `adoptium-jre` reference image — same nonroot user, same entrypoint, no shell, embedded SPDX SBOMs — but use Wolfi's `openjdk-N-jre-headless` (public) instead of Chainguard's private Adoptium builds.
+*Built for production workloads that need small, auditable, headless Java runtimes.*
 
+Three minimal, headless OpenJDK JRE base images (17 / 21 / 25) 
+built with **apko** from **public, signed Wolfi** packages. 
+
+They **functionally equal** Chainguard's `adoptium-jre` reference image — same nonroot user, same entrypoint, no shell, embedded SPDX SBOMs
+
+but use Wolfi's `openjdk-N-jre-headless` (public) instead of Chainguard's private Adoptium builds.
+
+I use https://github.com/GoogleContainerTools/container-structure-test to build testing layer to make sure that images are fully functional and not broken
 
 ## Images
 
@@ -11,12 +20,14 @@ Three minimal, headless OpenJDK JRE base images (17 / 21 / 25) built with **apko
 | **21** | `/usr/bin/java` → `default-jvm/bin/java` | `/usr/lib/jvm/default-jvm` | 29 | ✅ | 65532 |
 | **25** | `/usr/bin/java` → `default-jvm/bin/java` | `/usr/lib/jvm/default-jvm` | 29 | ✅ | 65532 |
 
-All images: **no `/bin/sh`, no `/bin/busybox`**, org.opencontainers.image.* labels, embedded SPDX SBOMs at `var/lib/db/sbom/`, zero X11/GUI packages.
+All images: **no `/bin/sh`, no `/bin/busybox`**, org.opencontainers.image.* labels, 
+embedded SPDX SBOMs at `var/lib/db/sbom/`
+zero X11/GUI packages.
 
 ## Usage
 
 ```bash
-# Pull (major tag only — NO latest)
+# Pull (major tag only)
 docker pull ghcr.io/ezzops/java-jre-headless:17
 docker pull ghcr.io/ezzops/java-jre-headless:21
 docker pull ghcr.io/ezzops/java-jre-headless:25
@@ -35,7 +46,6 @@ make tools
 make test
 ```
 
-Requires: Docker, Linux x86_64. No Go toolchain needed.
 
 ## Deviations from Reference (documented)
 
@@ -50,7 +60,3 @@ Requires: Docker, Linux x86_64. No Go toolchain needed.
 - **Build:** apko v1.5.7 (pinned binary), container-structure-test v1.22.1
 - **SBOMs:** SPDX, embedded per-image via apko `--sbom`
 - **CI:** GitHub Actions → `ghcr.io/EzzOps/java-jre-N:N` (major tags only)
-
----
-
-*Built for production workloads that need small, auditable, headless Java runtimes.*
