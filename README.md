@@ -14,11 +14,11 @@ I use https://github.com/GoogleContainerTools/container-structure-test to build 
 
 ## Images
 
-| Version | Size (compressed) | Entrypoint | JAVA_HOME | Packages | Headless | Nonroot |
-|---------|-------------------|------------|-----------|----------|:--------:|:-------:|
-| **17** | ~322 MB | `/usr/lib/jvm/java-17-openjdk/bin/java` | `/usr/lib/jvm/java-17-openjdk` | 21 | ✅ | 65532 |
-| **21** | ~276 MB | `/usr/bin/java` → `default-jvm/bin/java` | `/usr/lib/jvm/default-jvm` | 29 | ✅ | 65532 |
-| **25** | ~317 MB | `/usr/bin/java` → `default-jvm/bin/java` | `/usr/lib/jvm/default-jvm` | 29 | ✅ | 65532 |
+| Version | Compressed | Uncompressed | Entrypoint | JAVA_HOME | Packages | Headless | Nonroot |
+|---------|------------|--------------|------------|-----------|----------|:--------:|:-------:|
+| **17** | **85 MB** | 322 MB | `/usr/lib/jvm/java-17-openjdk/bin/java` | `/usr/lib/jvm/java-17-openjdk` | 21 | ✅ | 65532 |
+| **21** | **69 MB** | 276 MB | `/usr/bin/java` → `default-jvm/bin/java` | `/usr/lib/jvm/default-jvm` | 29 | ✅ | 65532 |
+| **25** | **78 MB** | 317 MB | `/usr/bin/java` → `default-jvm/bin/java` | `/usr/lib/jvm/default-jvm` | 29 | ✅ | 65532 |
 
 ### EzzOps vs Chainguard `adoptium-jre`
 
@@ -26,7 +26,7 @@ I use https://github.com/GoogleContainerTools/container-structure-test to build 
 |---|---|---|
 | **Base** | Wolfi (public, signed) | Wolfi (public, signed) |
 | **JVM** | Wolfi `openjdk-N-jre-headless` | Adoptium (private builds) |
-| **Size range** | 276 – 322 MB | ~250 – 300 MB |
+| **Size range** | **69 – 85 MB (compressed)** | ~50 – 70 MB (compressed) |
 | **Locales** | `glibc-locales` (incl. Arabic) | Minimal |
 | **Timezone** | `tzdata` (TZ=Africa/Cairo default) | Minimal |
 | **SBOM** | Embedded SPDX | Embedded SPDX |
