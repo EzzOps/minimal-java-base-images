@@ -40,14 +40,28 @@ zero X11/GUI packages.
 
 ## Usage
 
+### GitHub Container Registry (GHCR)
+
 ```bash
-# Pull (major tag only)
+# Pull (major tag only — NO latest)
 docker pull ghcr.io/ezzops/java-jre-headless:17
 docker pull ghcr.io/ezzops/java-jre-headless:21
 docker pull ghcr.io/ezzops/java-jre-headless:25
 
 # Run
 docker run --rm ghcr.io/ezzops/java-jre-headless:21 -version
+```
+
+### Docker Hub
+
+```bash
+# Pull (major tag only — NO latest)
+docker pull ezzops/java-jre-headless:17
+docker pull ezzops/java-jre-headless:21
+docker pull ezzops/java-jre-headless:25
+
+# Run
+docker run --rm ezzops/java-jre-headless:21 -version
 ```
 
 ## Build Locally
@@ -73,4 +87,4 @@ make test
 - **Packages:** Wolfi (`packages.wolfi.dev`, signed, public)
 - **Build:** apko v1.5.7 (pinned binary), container-structure-test v1.22.1
 - **SBOMs:** SPDX, embedded per-image via apko `--sbom`
-- **CI:** GitHub Actions → `ghcr.io/EzzOps/java-jre-N:N` (major tags only)
+- **CI:** GitHub Actions → `ghcr.io/ezzops/java-jre-headless:N` and Docker Hub `ezzops/java-jre-headless:N` (major tags only)

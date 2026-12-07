@@ -35,8 +35,18 @@ jobs:
       - name: Push images (main only)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
+          # Push to GHCR
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.repository_owner }} --password-stdin
           for version in 17 21 25; do
             docker tag java-jre-headless:$version-dev ghcr.io/ezzops/java-jre-headless:$version
             docker push ghcr.io/ezzops/java-jre-headless:$version
           done
+          docker logout ghcr.io
+
+          # Push to Docker Hub
+          echo "${{ secrets.DH_TOKEN }}" | docker login -u ezzops --password-stdin
+          for version in 17 21 25; do
+            docker tag java-jre-headless:$version-dev ezzops/java-jre-headless:$version
+            docker push ezzops/java-jre-headless:$version
+          done
+          docker logout
