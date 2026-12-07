@@ -14,11 +14,25 @@ I use https://github.com/GoogleContainerTools/container-structure-test to build 
 
 ## Images
 
-| Version | Entrypoint | JAVA_HOME | Packages | Headless | Nonroot |
-|---------|------------|-----------|----------|:--------:|:-------:|
-| **17** | `/usr/lib/jvm/java-17-openjdk/bin/java` | `/usr/lib/jvm/java-17-openjdk` | 21 | ✅ | 65532 |
-| **21** | `/usr/bin/java` → `default-jvm/bin/java` | `/usr/lib/jvm/default-jvm` | 29 | ✅ | 65532 |
-| **25** | `/usr/bin/java` → `default-jvm/bin/java` | `/usr/lib/jvm/default-jvm` | 29 | ✅ | 65532 |
+| Version | Size (compressed) | Entrypoint | JAVA_HOME | Packages | Headless | Nonroot |
+|---------|-------------------|------------|-----------|----------|:--------:|:-------:|
+| **17** | ~322 MB | `/usr/lib/jvm/java-17-openjdk/bin/java` | `/usr/lib/jvm/java-17-openjdk` | 21 | ✅ | 65532 |
+| **21** | ~276 MB | `/usr/bin/java` → `default-jvm/bin/java` | `/usr/lib/jvm/default-jvm` | 29 | ✅ | 65532 |
+| **25** | ~317 MB | `/usr/bin/java` → `default-jvm/bin/java` | `/usr/lib/jvm/default-jvm` | 29 | ✅ | 65532 |
+
+### EzzOps vs Chainguard `adoptium-jre`
+
+| | EzzOps (this repo) | Chainguard `adoptium-jre` |
+|---|---|---|
+| **Base** | Wolfi (public, signed) | Wolfi (public, signed) |
+| **JVM** | Wolfi `openjdk-N-jre-headless` | Adoptium (private builds) |
+| **Size range** | 276 – 322 MB | ~250 – 300 MB |
+| **Locales** | `glibc-locales` (incl. Arabic) | Minimal |
+| **Timezone** | `tzdata` (TZ=Africa/Cairo default) | Minimal |
+| **SBOM** | Embedded SPDX | Embedded SPDX |
+| **Shell** | None | None |
+
+*Sizes shown are uncompressed (local `docker image inspect`). Pushed images are smaller due to layer compression.*
 
 All images: **no `/bin/sh`, no `/bin/busybox`**, org.opencontainers.image.* labels, 
 embedded SPDX SBOMs at `var/lib/db/sbom/`
